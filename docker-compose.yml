@@ -1,0 +1,56 @@
+services:
+  openclaw:
+    build: .
+    env_file: .env
+    user: "0:0"
+    environment:
+      HOME: /home/node
+      TERM: xterm-256color
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
+      MOONSHOT_API_KEY: ${MOONSHOT_API_KEY}
+      BRAVE_API_KEY: ${BRAVE_API_KEY:-}
+    volumes:
+      - openclaw-data:/home/node/.openclaw
+      - ./workspace:/home/node/.openclaw/workspace
+      - ./config/openclaw.json:/tmp/openclaw-seed.json:ro
+    ports:
+      - "18789:18789"
+    init: true
+    restart: unless-stopped
+    command:
+      - "sh"
+      - "-c"
+      - |
+        cp /tmp/openclaw-seed.json /home/node/.openclaw/openclaw.json 2>/dev/null || true
+        chown -R node:node /home/node/.openclaw
+        exec su -s /bin/sh node -c 'node /app/openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured'
+
+  # CLI helper — run ad-hoc commands:
+  #   docker compose run --rm openclaw-cli onboard
+  #   docker compose run --rm openclaw-cli browser snapshot
+  #   docker compose run --rm openclaw-cli channels login
+  openclaw-cli:
+    build: .
+    env_file: .env
+    user: "0:0"
+    environment:
+      HOME: /home/node
+      TERM: xterm-256color
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
+      MOONSHOT_API_KEY: ${MOONSHOT_API_KEY}
+      BROWSER: echo
+    volumes:
+      - openclaw-data:/home/node/.openclaw
+      - ./workspace:/home/node/.openclaw/workspace
+    stdin_open: true
+    tty: true
+    init: true
+    entrypoint:
+      - "sh"
+      - "-c"
+      - |
+        chown -R node:node /home/node/.openclaw 2>/dev/null || true
+        exec su -s /bin/sh node -c "node /app/openclaw.mjs $*"
+
+volumes:
+  openclaw-data:

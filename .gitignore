@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+*.env
+.env.*
+!.env.example
+
+# OpenClaw runtime data
+.openclaw-runtime/
+openclaw-data/
+workspace/.openclaw/
+workspace/*.md
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude
+.claude/
